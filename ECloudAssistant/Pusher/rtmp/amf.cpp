@@ -30,7 +30,15 @@ int AmfDecoder::decode(const char *data, int size, int n)
             ret = decodeObject(data + bytes_used,size - bytes_used,m_objs);
             break;
         case AMF0_ECMA_ARRAY:
-            ret = decodeObject(data + bytes_used + 4,size - bytes_used - 4,m_objs);
+            // 与服务端版对齐的加固：先确认 4 字节数组长度字段完整，半包时不再越界读
+            if(size - bytes_used < 4)
+            {
+                ret = -1;
+                break;
+            }
+            bytes_used += 4;
+            ret = decodeObject(data + bytes_used,size - bytes_used,m_objs);
+            break;
         default:
             break;
         }
@@ -110,7 +118,7 @@ int AmfDecoder::decodeObject(const char *data, int size, AmfObjects &amf_objs)
 {
     amf_objs.clear();
     int bytes_used = 0;
-    while(size > 0)
+    while(size >= 2) //至少要有 2 字节键长度，与服务端版对齐
     {
         int strLen = decodeInt16(data + bytes_used,size); //获取字符串长度
         size -= 2;
@@ -128,6 +136,7 @@ int AmfDecoder::decodeObject(const char *data, int size, AmfObjects &amf_objs)
         AmfDecoder dec;
         int ret = dec.decode(data + bytes_used + 2 + strLen,size,1); //每次解码一个对象 返回值就是消耗多少字节数
         bytes_used += 2 + strLen + ret;
+        size -= ret; //扣除值部分的消耗，与服务端版记账对齐
         if(ret <= 1)
         {
             break;

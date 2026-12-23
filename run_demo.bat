@@ -6,6 +6,8 @@ rem 2) 在 Windows 上启动 ECloudAssistant 客户端直连信令服务器
 rem 双击运行即可；停止请用 stop_demo.bat
 setlocal
 set "ROOT=%~dp0"
+rem QT_PLUGIN_PATH 指向 build-msvc 影子构建目录：那里集中了 Qt DLL 与 platforms 插件，
+rem 供实际启动的 build-integrated EXE 在运行时加载（两个构建目录各司其职，勿合并）
 set "QT_PLUGIN_PATH=%ROOT%ECloudAssistant\build-msvc\release"
 set "PATH=%QT_PLUGIN_PATH%;%PATH%"
 if not exist "%ROOT%ECloudAssistant\build-integrated\release\ECloudAssistant.exe" (

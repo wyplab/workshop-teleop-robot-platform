@@ -1,5 +1,12 @@
 ﻿#ifndef RTMP_CHUNK
 #define RTMP_CHUNK
+
+//
+// 职责边界（与 ENET/RtmpServer/ 同源实现）：本目录是发布端（RobotSim / 客户端推流）
+// 的 RTMP 协议栈；服务端会话分发在 RtmpServer/RtmpSession 独立实现，不复用本目录。
+// amf / RtmpChunk / RtmpHandshake 两端语义一致（已逐行核对，差异仅为各自的
+// Net 缓冲层 include 路径）；服务端版注释更完整，加固逻辑双向回移。
+// 见根 README「RTMP 双端实现说明」。
 #include "BufferReader.h"
 #include "BufferWriter.h"
 #include "RtmpMessage.h"

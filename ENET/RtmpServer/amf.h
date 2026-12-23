@@ -1,5 +1,12 @@
 ﻿#ifndef _AMF_H_
 #define _AMF_H_
+
+//
+// 职责边界（与 ECloudAssistant/Pusher/rtmp/ 同源实现）：本目录是服务端
+// （RtmpSvr 的会话分发）所用 RTMP 协议栈；发布端在客户端 Pusher/rtmp 独立实现。
+// amf / RtmpChunk / RtmpHandshake 两端语义一致（已逐行核对，差异仅为各自的
+// Net 缓冲层 include 路径）；本目录注释更完整，加固逻辑双向回移。
+// 见根 README「RTMP 双端实现说明」。
 #include <string>
 #include <memory>
 #include <map>
