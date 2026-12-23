@@ -23,11 +23,12 @@
 // 需要 1 字节对齐，保证客户端 / 服务端 / 机器人端结构体布局完全一致
 #pragma pack(push,1)
 
-// 定长字符数组的安全拷贝：保证以 '\0' 结尾，避免 GetXxx 越界读
+// 定长字符数组的安全拷贝：保证以 '\0' 结尾，避免 GetXxx 越界读。
+// 刻意不用 std::min：本头会被包含 windows.h 的客户端编译单元引入，min/max 宏会破坏调用。
 template <size_t N>
 inline void CopyToFixed(std::array<char, N>& dst, const std::string& src)
 {
-    size_t n = std::min(src.size(), N - 1);
+    size_t n = (src.size() < N - 1) ? src.size() : (N - 1);
     if(n > 0)
     {
         std::memcpy(dst.data(), src.data(), n);

@@ -70,9 +70,9 @@ Reactor 把已接管的连接交给多路复用器监听，少数线程集中等
 |---|---|---|---|---|
 |固定长度|每帧长度写死|实现最简单|长消息浪费、短消息装不下，长度一变两端都要改|设备列表文本（[256 字节定长](03-登录、服务选择与设备身份.md#54-固定-256-字节为什么可能少设备)）|
 |分隔符|用 `\r\n` 等标记边界|文本友好|内容里出现分隔符要转义；必须逐字节扫描|RTMP/HTTP 部分场景（后续章节）|
-|长度前缀|帧头声明整帧长度，先读头再按长度收|一次定位、支持任意二进制；读完即可整帧消费|头本身也可能半包，需要"至少有头才读长度"的两段式|信令 `packet_head{len, cmd}`，见 [defin.h#L58](../../common/teleop_protocol.h#L84)|
+|长度前缀|帧头声明整帧长度，先读头再按长度收|一次定位、支持任意二进制；读完即可整帧消费|头本身也可能半包，需要"至少有头才读长度"的两段式|信令 `packet_head{len, cmd}`，见 [teleop_protocol.h#L84](../../common/teleop_protocol.h#L84)|
 
-信令包头是两个 `uint16_t`，`#pragma pack(push,1)`（[defin.h#L8](../../common/teleop_protocol.h#L24)）保证无填充。`len` 是**整包长度含头**，`cmd` 是命令字（枚举显式指定 `uint16_t`，JOIN = 5，HEARTBEAT = 14，见 [defin.h#L22](../../common/teleop_protocol.h#L40)）。
+信令包头是两个 `uint16_t`，`#pragma pack(push,1)`（[teleop_protocol.h#L24](../../common/teleop_protocol.h#L24)）保证无填充。`len` 是**整包长度含头**，`cmd` 是命令字（枚举显式指定 `uint16_t`，JOIN = 5，HEARTBEAT = 14，见 [teleop_protocol.h#L40](../../common/teleop_protocol.h#L40)）。
 
 ### 2.2 就绪通知：select 与 epoll 的取舍
 
