@@ -65,8 +65,8 @@ bool LoginConnection::HandleMessage(BufferReader& buffer)
         if (head->len >= sizeof(UserRegister))
             HandleRegister(head);
         break;
-    case Destory:
-        if (head->len >= sizeof(UserDestory))
+    case Destroy:
+        if (head->len >= sizeof(UserDestroy))
             HandleDestory(head);
         break;
     default:
@@ -110,11 +110,11 @@ void LoginConnection::HandleRegister(const packet_head* data)
     {
         bool ok = ORMManager::GetInstance()->UserRegister(
             req->GetName(), req->GetCount(), req->GetPasswd(), code, sig_ip_);
-        reply.resultCode = ok ? S_OK : SERVER_ERROR;
+        reply.resultCode = ok ? SUCCESSFUL : SERVER_ERROR;
     }
     else
     {
-        reply.resultCode = ALREADY_REDISTERED;
+        reply.resultCode = ALREADY_REGISTERED;
     }
 
     this->Send(reinterpret_cast<const char*>(&reply), reply.len);
@@ -144,17 +144,17 @@ void LoginConnection::HandleLogin(const packet_head* data)
     }
     else if (!rec.password.empty() && passwd != rec.password)
     {
-        reply.resultCode = VERFICATE_FAILED;
+        reply.resultCode = VERIFICATION_FAILED;
         printf("[LoginConn] login failed: code=%s wrong password\n", code.c_str());
     }
     else if (!rec.account.empty() && !account.empty() && account != rec.account)
     {
-        reply.resultCode = VERFICATE_FAILED;
+        reply.resultCode = VERIFICATION_FAILED;
         printf("[LoginConn] login failed: code=%s wrong account\n", code.c_str());
     }
     else
     {
-        reply.resultCode = S_OK;
+        reply.resultCode = SUCCESSFUL;
         reply.SetIp(sig_ip_);
         reply.port = sig_port_;
 
@@ -172,6 +172,6 @@ void LoginConnection::HandleLogin(const packet_head* data)
 
 void LoginConnection::HandleDestory(const packet_head* data)
 {
-    const UserDestory* destory = reinterpret_cast<const UserDestory*>(data);
+    const UserDestroy* destory = reinterpret_cast<const UserDestroy*>(data);
     ORMManager::GetInstance()->UserDestroy(destory->GetCode());
 }

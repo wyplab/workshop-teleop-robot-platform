@@ -139,7 +139,7 @@ void LoginWgt::HandleMessage(const packet_head *data)
             HandleRegister(const_cast<RegisterResult*>(reinterpret_cast<const RegisterResult*>(data)));
         }
         break;
-    case ERROR_:
+    case CMD_ERROR:
         HandleError(data);
         break;
     default:
@@ -165,7 +165,7 @@ void LoginWgt::HandleLogin(const packet_head *data)
             return;
         }
         const LoginResult* res = reinterpret_cast<const LoginResult*>(data);
-        if (res->resultCode == S_OK_)
+        if (res->resultCode == SUCCESSFUL)
         {
             const std::string sigserver = res->GetIp();
             qDebug() << "[Login] 登录认证成功 -> SigServer:" << sigserver.c_str() << "port:" << res->port;

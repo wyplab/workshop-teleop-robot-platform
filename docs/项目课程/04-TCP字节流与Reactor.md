@@ -70,9 +70,9 @@ Reactor 把已接管的连接交给多路复用器监听，少数线程集中等
 |---|---|---|---|---|
 |固定长度|每帧长度写死|实现最简单|长消息浪费、短消息装不下，长度一变两端都要改|设备列表文本（[256 字节定长](03-登录、服务选择与设备身份.md#54-固定-256-字节为什么可能少设备)）|
 |分隔符|用 `\r\n` 等标记边界|文本友好|内容里出现分隔符要转义；必须逐字节扫描|RTMP/HTTP 部分场景（后续章节）|
-|长度前缀|帧头声明整帧长度，先读头再按长度收|一次定位、支持任意二进制；读完即可整帧消费|头本身也可能半包，需要"至少有头才读长度"的两段式|信令 `packet_head{len, cmd}`，见 [defin.h#L58](../../ECloudAssistant/UI/tool/defin.h#L58)|
+|长度前缀|帧头声明整帧长度，先读头再按长度收|一次定位、支持任意二进制；读完即可整帧消费|头本身也可能半包，需要"至少有头才读长度"的两段式|信令 `packet_head{len, cmd}`，见 [defin.h#L58](../../common/teleop_protocol.h#L84)|
 
-信令包头是两个 `uint16_t`，`#pragma pack(push,1)`（[defin.h#L8](../../ECloudAssistant/UI/tool/defin.h#L8)）保证无填充。`len` 是**整包长度含头**，`cmd` 是命令字（枚举显式指定 `uint16_t`，JOIN = 5，HEARTBEAT = 14，见 [defin.h#L22](../../ECloudAssistant/UI/tool/defin.h#L22)）。
+信令包头是两个 `uint16_t`，`#pragma pack(push,1)`（[defin.h#L8](../../common/teleop_protocol.h#L24)）保证无填充。`len` 是**整包长度含头**，`cmd` 是命令字（枚举显式指定 `uint16_t`，JOIN = 5，HEARTBEAT = 14，见 [defin.h#L22](../../common/teleop_protocol.h#L40)）。
 
 ### 2.2 就绪通知：select 与 epoll 的取舍
 
@@ -276,17 +276,17 @@ return !protocol_error_;                                // 协议错误 → TcpC
 
 ## 4. 完整案例：robot01 注册时，网络库看到了什么
 
-**这是按源码构造的传输层案例**，字节布局来自[两端一致的包头定义](../../ECloudAssistant/UI/tool/defin.h#L58)（`#pragma pack(1)`，cmd 用 `uint16_t` 枚举，JOIN=5；id 数组 10 字节）。业务含义在第五章展开，这里只看字节和事件。假设 SigSvr 的 0 号调度器线程正阻塞在 `epoll_wait`，其 `events_` 里只剩一个 100ms 的周期巡检定时器。
+**这是按源码构造的传输层案例**，字节布局来自[统一的包头定义](../../common/teleop_protocol.h#L84)（`#pragma pack(1)`，cmd 用 `uint16_t` 枚举，JOIN=5；id 数组 10 字节）。业务含义在第五章展开，这里只看字节和事件。假设 SigSvr 的 0 号调度器线程正阻塞在 `epoll_wait`，其 `events_` 里只剩一个 100ms 的周期巡检定时器。
 
 |步|动作|网络库视角|字节数/关键值|
 |---|---|---|---|
 |1|RobotSim 建连|[ConnectLoop](../../ENET/RobotSim/RobotSigClient.cpp#L288) 走 [RobotPosix.cpp](../../ENET/RobotSim/RobotPosix.cpp#L9) 的 IPv4 阻塞 `::connect`。库中另有非阻塞建连接口，这条路径没有调用它|握手阶段应用数据 0 字节|
 |2|SigSvr accept|`epoll_wait` 返回监听 fd IN → `OnAccept` → `accept4` 得 fd=11 → `OnConnect` → `SigConnection` 共享入表 → `StartReading` → `EPOLL_CTL_ADD`|`epoll_wait` 提前于巡检定时器返回|
-|3|robot01 发 JOIN|[Join_body](../../ECloudAssistant/UI/tool/defin.h#L262) `len=14, cmd=5`，id="robot01"+3 个 NUL|14 字节：`0E 00 05 00` + `robot01\0\0\0`|
+|3|robot01 发 JOIN|[Join_body](../../common/teleop_protocol.h#L289) `len=14, cmd=5`，id="robot01"+3 个 NUL|14 字节：`0E 00 05 00` + `robot01\0\0\0`|
 |4|服务端读|`epoll_wait` 返回 fd11 IN → `HandleRead`：BufferReader 初始 2048，`MakeSpace` 扩到 6144，`recv` 拿 14 → `writer=14`|`ReadableBytes=14`|
 |5|拆帧|`OnRead` 循环：头 len=14 合法、可读 14 ≥ 14 → `HandleJion`（只读 Peek）→ `Retrieve(14)` → `RetrieveAll`，游标归零|reader=writer=0|
-|6|回执|[JoinReply_body](../../ECloudAssistant/UI/tool/defin.h#L281) 在 ResultCode 为 4 字节时 `len=8, cmd=5, result=0` → `Send` → `Append` → `HandleWrite` → 一次 `send` 全出 → 队列空 → 仅已监听写事件时才取消|8 字节：`08 00 05 00 00 00 00 00`|
-|7|心跳上线|RobotSim 约每 5 秒发送 [12 字节心跳](../../ECloudAssistant/UI/tool/defin.h#L502)，服务端收到后回应。另有 [100 ms 巡检](../../ENET/SigServer/SigServer.cpp#L75)，心跳检查另限频约 1 秒|请求和回应各 12 字节|
+|6|回执|[JoinReply_body](../../common/teleop_protocol.h#L304) 在 ResultCode 为 4 字节时 `len=8, cmd=5, result=0` → `Send` → `Append` → `HandleWrite` → 一次 `send` 全出 → 队列空 → 仅已监听写事件时才取消|8 字节：`08 00 05 00 00 00 00 00`|
+|7|心跳上线|RobotSim 约每 5 秒发送 [12 字节心跳](../../common/teleop_protocol.h#L503)，服务端收到后回应。另有 [100 ms 巡检](../../ENET/SigServer/SigServer.cpp#L75)，心跳检查另限频约 1 秒|请求和回应各 12 字节|
 |8|观察对账|查服务端 sig.log 中的 [Join code=… count=…](../../ENET/SigServer/SigConnection.cpp#L576)，再对照机器人端回执|注册日志不能证明回执已到达|
 |9|对端关闭|RobotSim 退出 → 服务端 `recv`=0 → `HandleRead` → `Close` → 摘 fd11 → `disconnectCb_` → 连接表擦除 → 析构 `close(fd)`|四态中的 `0`|
 

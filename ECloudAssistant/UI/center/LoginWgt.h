@@ -6,7 +6,7 @@
 #include <QPushButton>
 #include <QTcpSocket>
 #include <QWidget>
-#include "defin.h"
+#include "../../common/teleop_protocol.h"
 
 class LoginWgt : public QWidget
 {

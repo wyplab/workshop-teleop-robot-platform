@@ -35,7 +35,6 @@ protected:
     virtual void HandleError();
 
 protected:
-    friend class TcpServer;
     void SetDisConnectCallback(const DisConnectCallback& cb) { disconnectCb_ = cb; }
 
     std::atomic<bool> is_closed_;

@@ -2,6 +2,7 @@
 #define _LOGIN_TCP_CLIENT_H_
 
 #include "define.h"
+#include <sys/sysinfo.h>   // struct sysinfo（原来由 define.h 顺带提供，协议头下沉 common 后在此显式引入）
 #include <cstdio>
 #include <string>
 

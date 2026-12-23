@@ -1,6 +1,6 @@
 ﻿#include "SigConnection.h"
 #include "IControlledAgent.h"
-#include "defin.h"
+#include "../common/teleop_protocol.h"
 #include <QDebug>
 #include <QGuiApplication>
 #include <windows.h>
@@ -223,7 +223,7 @@ void SigConnection::doJoin(const packet_head* data)
         return;
     }
     const JoinReply_body* reply = reinterpret_cast<const JoinReply_body*>(data);
-    if (reply->result != S_OK_)
+    if (reply->result != SUCCESSFUL)
     {
         qWarning() << "[Sig] JOIN 失败 self=" << self_code_ << "result=" << reply->result;
         return;
@@ -258,7 +258,7 @@ void SigConnection::doPlayStream(const packet_head* data)
     if (state_.load() == PULLER && type_ == CONTROLLING)
     {
         const PlayStream_body* playStream = reinterpret_cast<const PlayStream_body*>(data);
-        if (playStream->result == S_OK_)
+        if (playStream->result == SUCCESSFUL)
         {
             QString addr = QString::fromStdString(playStream->GetstreamAddres());
             qDebug() << "[Sig] 收到播放地址:" << addr;
@@ -297,7 +297,7 @@ void SigConnection::doCtreatStream(const packet_head* data)
             if (startStreamCb_(streamAddr))
             {
                 reply.SetstreamAddres(streamAddr.toStdString());
-                reply.SetCode(S_OK_);
+                reply.SetCode(SUCCESSFUL);
                 qDebug() << "[Sig] 推流启动成功:" << streamAddr;
                 this->Send(reinterpret_cast<const char*>(&reply), reply.len);
                 state_.store(PUSHER);
@@ -331,18 +331,18 @@ void SigConnection::doDeleteStream(const packet_head* data)
 
 void SigConnection::doHeartbeat(const packet_head* data)
 {
-    const Heartbeat_Body* body = reinterpret_cast<const Heartbeat_Body*>(data);
+    const Heartbeat_body* body = reinterpret_cast<const Heartbeat_body*>(data);
     (void)body;
     last_server_reply_ms_.store(NowMs());
 }
 
 void SigConnection::doVelocity(const packet_head* data)
 {
-    if (type_ != CONTROLLED || data->len < sizeof(Velocity_Body))
+    if (type_ != CONTROLLED || data->len < sizeof(Velocity_body))
     {
         return;
     }
-    const Velocity_Body* body = reinterpret_cast<const Velocity_Body*>(data);
+    const Velocity_body* body = reinterpret_cast<const Velocity_body*>(data);
     if (controlled_agent_)
     {
         controlled_agent_->OnVelocity(body->seq, body->timestamp, body->linear, body->angular);
@@ -351,11 +351,11 @@ void SigConnection::doVelocity(const packet_head* data)
 
 void SigConnection::doGimbal(const packet_head* data)
 {
-    if (type_ != CONTROLLED || data->len < sizeof(Gimbal_Body))
+    if (type_ != CONTROLLED || data->len < sizeof(Gimbal_body))
     {
         return;
     }
-    const Gimbal_Body* body = reinterpret_cast<const Gimbal_Body*>(data);
+    const Gimbal_body* body = reinterpret_cast<const Gimbal_body*>(data);
     if (controlled_agent_)
     {
         controlled_agent_->OnGimbal(body->seq, body->timestamp, body->pan, body->tilt);
@@ -364,11 +364,11 @@ void SigConnection::doGimbal(const packet_head* data)
 
 void SigConnection::doEstop(const packet_head* data)
 {
-    if (type_ != CONTROLLED || data->len < sizeof(Estop_Body))
+    if (type_ != CONTROLLED || data->len < sizeof(Estop_body))
     {
         return;
     }
-    const Estop_Body* body = reinterpret_cast<const Estop_Body*>(data);
+    const Estop_body* body = reinterpret_cast<const Estop_body*>(data);
     if (controlled_agent_)
     {
         controlled_agent_->OnEstop(body->state, body->reason);
@@ -377,23 +377,23 @@ void SigConnection::doEstop(const packet_head* data)
 
 void SigConnection::doRobotState(const packet_head* data)
 {
-    if (type_ != CONTROLLING || data->len < sizeof(RobotState_Body))
+    if (type_ != CONTROLLING || data->len < sizeof(RobotState_body))
     {
         return;
     }
     if (robotStateCb_)
     {
-        robotStateCb_(*reinterpret_cast<const RobotState_Body*>(data));
+        robotStateCb_(*reinterpret_cast<const RobotState_body*>(data));
     }
 }
 
 void SigConnection::doRecordCtrl(const packet_head* data)
 {
-    if (data->len < sizeof(RecordCtrl_Body))
+    if (data->len < sizeof(RecordCtrl_body))
     {
         return;
     }
-    const RecordCtrl_Body* body = reinterpret_cast<const RecordCtrl_Body*>(data);
+    const RecordCtrl_body* body = reinterpret_cast<const RecordCtrl_body*>(data);
     qDebug() << "[Sig] 收到 RECORD_CTRL 回执 action=" << body->action
              << "result=" << body->result
              << "recording=" << body->recording
@@ -406,11 +406,11 @@ void SigConnection::doRecordCtrl(const packet_head* data)
 
 void SigConnection::doDeviceList(const packet_head* data)
 {
-    if (data->len < sizeof(DeviceList_Body))
+    if (data->len < sizeof(DeviceList_body))
     {
         return;
     }
-    const DeviceList_Body* body = reinterpret_cast<const DeviceList_Body*>(data);
+    const DeviceList_body* body = reinterpret_cast<const DeviceList_body*>(data);
     const QString raw = QString::fromStdString(body->GetDevices());
     QStringList list = raw.split(',', Qt::SkipEmptyParts);
     for (QString& s : list) s = s.trimmed();
@@ -424,7 +424,7 @@ void SigConnection::doDeviceList(const packet_head* data)
 
 void SigConnection::SendVelocity(float linear, float angular)
 {
-    Velocity_Body body;
+    Velocity_body body;
     body.seq = ++g_cmd_seq;
     body.timestamp = static_cast<uint64_t>(NowMs());
     body.linear = linear;
@@ -434,7 +434,7 @@ void SigConnection::SendVelocity(float linear, float angular)
 
 void SigConnection::SendGimbal(float pan, float tilt)
 {
-    Gimbal_Body body;
+    Gimbal_body body;
     body.seq = ++g_cmd_seq;
     body.timestamp = static_cast<uint64_t>(NowMs());
     body.pan = pan;
@@ -444,7 +444,7 @@ void SigConnection::SendGimbal(float pan, float tilt)
 
 void SigConnection::SendEstop(uint8_t state, uint8_t reason)
 {
-    Estop_Body body;
+    Estop_body body;
     body.state = state;
     body.reason = reason;
     this->Send(reinterpret_cast<const char*>(&body), body.len);
@@ -452,7 +452,7 @@ void SigConnection::SendEstop(uint8_t state, uint8_t reason)
 
 void SigConnection::SendRecordCtrl(uint8_t action, const std::string& tag)
 {
-    RecordCtrl_Body body;
+    RecordCtrl_body body;
     body.action = action;
     body.seq = ++g_cmd_seq;
     body.timestamp = static_cast<uint64_t>(NowMs());
@@ -467,7 +467,7 @@ void SigConnection::SendRecordCtrl(uint8_t action, const std::string& tag)
 
 void SigConnection::SendListDevices()
 {
-    DeviceList_Body req;
+    DeviceList_body req;
     this->Send(reinterpret_cast<const char*>(&req), req.len);
 }
 
@@ -500,7 +500,7 @@ void SigConnection::StartHeartbeat()
             return false;
         }
 
-        Heartbeat_Body body;
+        Heartbeat_body body;
         body.timestamp = static_cast<uint64_t>(now);
         self->Send(reinterpret_cast<const char*>(&body), body.len);
         return true;
@@ -518,7 +518,7 @@ void SigConnection::StopHeartbeat()
 
 void SigConnection::doMouseEvent(const packet_head* data)
 {
-    const Mouse_Body* body = reinterpret_cast<const Mouse_Body*>(data);
+    const Mouse_body* body = reinterpret_cast<const Mouse_body*>(data);
     DWORD dwFlags = 0;
     if (body->type == PRESS)
     {
@@ -544,7 +544,7 @@ void SigConnection::doMouseEvent(const packet_head* data)
 
 void SigConnection::doMouseMoveEvent(const packet_head* data)
 {
-    const MouseMove_Body* body = reinterpret_cast<const MouseMove_Body*>(data);
+    const MouseMove_body* body = reinterpret_cast<const MouseMove_body*>(data);
 
     if (screen_ == nullptr)
     {
@@ -561,7 +561,7 @@ void SigConnection::doMouseMoveEvent(const packet_head* data)
 
 void SigConnection::doKeyEvent(const packet_head* data)
 {
-    const Key_Body* body = reinterpret_cast<const Key_Body*>(data);
+    const Key_body* body = reinterpret_cast<const Key_body*>(data);
     DWORD vk = body->key;
     qDebug() << "key: " << vk;
 
@@ -580,7 +580,7 @@ void SigConnection::doKeyEvent(const packet_head* data)
 
 void SigConnection::doWheelEvent(const packet_head* data)
 {
-    const Wheel_Body* body = reinterpret_cast<const Wheel_Body*>(data);
+    const Wheel_body* body = reinterpret_cast<const Wheel_body*>(data);
 
     INPUT input = {0};
     input.type = INPUT_MOUSE;

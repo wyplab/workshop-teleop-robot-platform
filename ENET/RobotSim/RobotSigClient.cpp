@@ -372,7 +372,7 @@ void RobotSigClient::OnCreateStream(const std::string& suggestedUrl)
     }
     else
     {
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         printf("[Robot %s] CREATESTREAM 推流启动失败\n", cfg_.code.c_str());
     }
 

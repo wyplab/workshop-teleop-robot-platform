@@ -7,7 +7,7 @@
 #include <QOpenGLTexture>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLPixelTransferOptions>
-#include "defin.h"
+#include "../../../common/teleop_protocol.h"
 
 class OpenGLRender : public QOpenGLWidget, protected  QOpenGLFunctions_3_3_Core
 {
@@ -19,7 +19,7 @@ public:
     virtual ~OpenGLRender();
 public:
     virtual void Repaint(AVFramePtr frame);
-    void GetPosRation(MouseMove_Body& body);
+    void GetPosRation(MouseMove_body& body);
 signals:
     void videoDrawn();
 protected:

@@ -5,7 +5,7 @@
 #include <QResizeEvent>
 #include <QDebug>
 #include <QFile>
-#include "defin.h"
+#include "../../../common/teleop_protocol.h"
 
 static GLfloat vertices[] = {
     1.0f,1.0f,0.0f,1.0f,1.0f,
@@ -101,7 +101,7 @@ void OpenGLRender::Repaint(AVFramePtr frame)
     this->update();
 }
 
-void OpenGLRender::GetPosRation(MouseMove_Body& body)
+void OpenGLRender::GetPosRation(MouseMove_body& body)
 {
     if(m_rect.width() <= 0 || m_rect.height() <= 0)
     {

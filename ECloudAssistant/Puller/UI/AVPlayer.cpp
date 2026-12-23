@@ -16,7 +16,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include "defin.h"
+#include "../../../common/teleop_protocol.h"
 
 //注册信号
 Q_DECLARE_METATYPE(AVFramePtr)
@@ -250,10 +250,10 @@ bool AVPlayer::Connect(QString ip, uint16_t port, QString code, QString selfCode
         }, Qt::QueuedConnection);
         return true;
     });
-    sig_conn_->SetRobotStateCallBack([this](const RobotState_Body& st) {
+    sig_conn_->SetRobotStateCallBack([this](const RobotState_body& st) {
         this->HandleRobotState(st);
     });
-    sig_conn_->SetRecordStatusCallBack([this](const RecordCtrl_Body& st) {
+    sig_conn_->SetRecordStatusCallBack([this](const RecordCtrl_body& st) {
         this->HandleRecordStatus(st);
     });
     sig_conn_->SetDeviceListCallBack([this](const QStringList& devices) {
@@ -433,7 +433,7 @@ bool AVPlayer::IsRemoteRecording() const
     return hud_.remote_recording;
 }
 
-void AVPlayer::HandleRecordStatus(const RecordCtrl_Body& st)
+void AVPlayer::HandleRecordStatus(const RecordCtrl_body& st)
 {
     const QString detail = QString::fromStdString(st.GetDetail());
     qDebug().noquote() << QString("[RemoteRec] 回执 action=%1 result=%2 recording=%3 detail=%4")
@@ -488,7 +488,7 @@ TeleopHudSnapshot AVPlayer::GetHudSnapshot() const
     return snap;
 }
 
-void AVPlayer::HandleRobotState(const RobotState_Body& st)
+void AVPlayer::HandleRobotState(const RobotState_body& st)
 {
     const int64_t nowMs = SigConnection::SteadyNowMs();
     int64_t rtt = -1;
@@ -878,7 +878,7 @@ void AVPlayer::wheelEvent(QWheelEvent* event)
 {
     if (!teleop_mode_.load() && sig_conn_ && !sig_conn_->IsClosed())
     {
-        Wheel_Body body;
+        Wheel_body body;
         // 原代码 body.wheel = event->Wheel; —— QWheelEvent 没有 Wheel 成员，编译不过。
         // 用 angleDelta().y() 判断方向即可。
         body.wheel = static_cast<int8_t>(event->angleDelta().y() >= 0 ? 1 : -1);
@@ -891,7 +891,7 @@ void AVPlayer::mouseMoveEvent(QMouseEvent* event)
 {
     if (!teleop_mode_.load() && sig_conn_ && !sig_conn_->IsClosed())
     {
-        MouseMove_Body body;
+        MouseMove_body body;
         this->GetPosRation(body);
         sig_conn_->Send(reinterpret_cast<const char*>(&body), body.len);
     }
@@ -904,7 +904,7 @@ void AVPlayer::mousePressEvent(QMouseEvent* event)
     emit sig_clicked();
     if (!teleop_mode_.load() && sig_conn_ && !sig_conn_->IsClosed())
     {
-        Mouse_Body body;
+        Mouse_body body;
         body.type = MouseKeyType::PRESS;
         body.mouseButtons = static_cast<MouseType>(event->button());
         sig_conn_->Send(reinterpret_cast<const char*>(&body), body.len);
@@ -922,7 +922,7 @@ void AVPlayer::mouseReleaseEvent(QMouseEvent* event)
 {
     if (!teleop_mode_.load() && sig_conn_ && !sig_conn_->IsClosed())
     {
-        Mouse_Body body;
+        Mouse_body body;
         body.type = MouseKeyType::RELEASE;
         body.mouseButtons = static_cast<MouseType>(event->button());
         sig_conn_->Send(reinterpret_cast<const char*>(&body), body.len);
@@ -1060,7 +1060,7 @@ void AVPlayer::keyPressEvent(QKeyEvent* event)
 
     if (!teleop_mode_.load() && sig_conn_ && !sig_conn_->IsClosed())
     {
-        Key_Body body;
+        Key_body body;
         body.type = MouseKeyType::PRESS;
         body.key = static_cast<uint16_t>(event->key());
         sig_conn_->Send(reinterpret_cast<const char*>(&body), body.len);
@@ -1086,7 +1086,7 @@ void AVPlayer::keyReleaseEvent(QKeyEvent* event)
 
     if (!teleop_mode_.load() && sig_conn_ && !sig_conn_->IsClosed())
     {
-        Key_Body body;
+        Key_body body;
         // 原实现把 type 写进了 key 字段然后又被覆盖，松开事件从没被正确标记
         body.type = MouseKeyType::RELEASE;
         body.key = static_cast<uint16_t>(event->key());

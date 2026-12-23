@@ -13,8 +13,8 @@
 #include "AV_Queue.h"
 
 struct packet_head;
-struct RobotState_Body;
-struct RecordCtrl_Body;
+struct RobotState_body;
+struct RecordCtrl_body;
 class IControlledAgent;
 
 class SigConnection : public TcpConnection
@@ -65,8 +65,8 @@ public:
 
     using StopStreamCallBack = std::function<void()>;
     using StartStreamCallBack = std::function<bool(const QString& streamAddr)>;
-    using RobotStateCallBack = std::function<void(const RobotState_Body&)>;
-    using RecordStatusCallBack = std::function<void(const RecordCtrl_Body&)>;
+    using RobotStateCallBack = std::function<void(const RobotState_body&)>;
+    using RecordStatusCallBack = std::function<void(const RecordCtrl_body&)>;
     using DeviceListCallBack = std::function<void(const QStringList&)>;
     using DisconnectCallBack = std::function<void()>;
 

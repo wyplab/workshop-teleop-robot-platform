@@ -1,17 +1,14 @@
 // 第三章。读取真实头文件；选点、时间判断与收帧为独立教学模型。无网络或数据库。
+// 历史说明：本实验最初分别编译客户端 defin.h 与服务端 define.h 两个版本以比对布局；
+// 两份定义已统一到 common/teleop_protocol.h（经 ENET/SigServer/define.h 链入），单次编译即可覆盖两端。
 #include <algorithm>
 #include <iostream>
 #include <map>
 #include <stdexcept>
 #include <string>
 #include <vector>
-#ifdef SIGNAL_LAYOUT
 #include "../../ENET/SigServer/define.h"
 using List = DeviceList_body;
-#else
-#include "../../ECloudAssistant/UI/tool/defin.h"
-using List = DeviceList_Body;
-#endif
 
 static void require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -39,8 +36,7 @@ static void checkList() {
     }
 }
 
-#ifndef SIGNAL_LAYOUT
-// 仅模拟节点排序；不使用客户端 Monitor_body 的默认值表示空表。
+// 仅模拟节点排序；不依赖 Monitor_body 构造函数的默认值表示空表。
 static int choose(const std::map<int, int>& usage) {
     int best = -1, lowest = 0;
     for (const auto& row : usage)
@@ -102,15 +98,12 @@ static void checkFrames() {
     // 换到第二跳后用两份合成回复单独练习粘包。
     feed(b + b);
     require(lengths == std::vector<int>({22, 26, 26}) && pending.empty(), "coalesced");
-    std::cout << "client: 12/22/77/26/23; model: 8+14 -> 22, 52 -> 26+26\n";
+    std::cout << "layout: 12/22/77/26/23; model: 8+14 -> 22, 52 -> 26+26\n";
 }
-#endif
 
 int main() {
-#ifndef SIGNAL_LAYOUT
     checkFrames();
     checkChoice();
-#endif
     checkList();
     std::string csv;
     for (int i = 0; i < 28; ++i)

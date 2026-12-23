@@ -521,7 +521,7 @@ void SigConnection::HandleJion(const packet_head *data)
     JoinReply_body reply;
     if(data->len < sizeof(Join_body))
     {
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -530,7 +530,7 @@ void SigConnection::HandleJion(const packet_head *data)
 
     if(!this->IsNoJion())
     {
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -538,7 +538,7 @@ void SigConnection::HandleJion(const packet_head *data)
     std::string code = body->GetId();
     if(code.empty())
     {
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -565,7 +565,7 @@ void SigConnection::HandleJion(const packet_head *data)
     TcpConnection::Ptr ptr = ConnectionManager::GetInstance()->QueryConn(code);
     if(ptr)
     {
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -908,7 +908,7 @@ void SigConnection::DoObtainStream(const packet_head *data)
     if(!conn)
     {
         printf("远程目标不存在: %s\n", code.c_str());
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -917,7 +917,7 @@ void SigConnection::DoObtainStream(const packet_head *data)
     if(conn == shared_from_this())
     {
         printf("不能控制自己\n");
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -925,7 +925,7 @@ void SigConnection::DoObtainStream(const packet_head *data)
     auto target = std::dynamic_pointer_cast<SigConnection>(conn);
     if(!target)
     {
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -934,7 +934,7 @@ void SigConnection::DoObtainStream(const packet_head *data)
     const bool alreadySubscribedSame = (state_ == PULLER && conn_.lock() == conn);
     if(!this->IsIdle() && !alreadySubscribedSame)
     {
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         return;
     }
@@ -964,19 +964,19 @@ void SigConnection::DoObtainStream(const packet_head *data)
 
     case NONE:
         printf("目标没上线\n");
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         break;
 
     case CLOSE:
         printf("目标离线\n");
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         break;
 
     case PULLER:
         printf("目标忙碌\n");
-        reply.SetCode(ERROR);
+        reply.SetCode(SERVER_ERROR);
         this->Send((const char*)&reply, reply.len);
         break;
 
@@ -984,7 +984,7 @@ void SigConnection::DoObtainStream(const packet_head *data)
         if(target->GetStreamAddres().empty())
         {
             printf("目标正在推流，但是流地址异常\n");
-            reply.SetCode(ERROR);
+            reply.SetCode(SERVER_ERROR);
             this->Send((const char*)&reply, reply.len);
         }
         else
@@ -1040,7 +1040,7 @@ void SigConnection::DoCreateStream(const packet_head *data)
         if(streamAddres_.empty())
         {
             printf("流地址异常\n");
-            body.SetCode(ERROR);
+            body.SetCode(SERVER_ERROR);
             target->Send((const char*)&body, body.len);
             continue;
         }
@@ -1051,7 +1051,7 @@ void SigConnection::DoCreateStream(const packet_head *data)
         case IDLE:
         case CLOSE:
         case PUSHER:
-            body.SetCode(ERROR);
+            body.SetCode(SERVER_ERROR);
             RmoveCustom(peer);
             target->Send((const char*)&body, body.len);
             break;

@@ -4,6 +4,9 @@ project(MyProject)
 
 set(CMAKE_CXX_STANDARD 11)
 
+# 信令线上协议单一来源（仓库根 common/teleop_protocol.h），ENET 各子目录经 -I 引用
+include_directories(${CMAKE_SOURCE_DIR}/../common)
+
 set(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)
 #静态库的输出路径
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)

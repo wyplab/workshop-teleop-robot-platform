@@ -85,7 +85,7 @@ bool LoadBanceConnection::HandleMessage(BufferReader &buffer)
     case Login:
         HnadleLogin(buffer);
         break;
-    case Minotor:
+    case Monitor:
         HandleMinoterInfo(buffer);
         break;
     default:
@@ -105,7 +105,7 @@ void LoadBanceConnection::HnadleLogin(BufferReader &buffer)
     if(IsTimeout(info->timestamp))
     {
         printf("IsTimeout\n");
-        reply.cmd = ERROR;
+        reply.cmd = CMD_ERROR;
         Send((const char*)&reply, reply.len);
         return;
     }
@@ -114,7 +114,7 @@ void LoadBanceConnection::HnadleLogin(BufferReader &buffer)
     if(!server)
     {
         printf("!server\n");
-        reply.cmd = ERROR;
+        reply.cmd = CMD_ERROR;
         Send((const char*)&reply, reply.len);
         return;
     }
@@ -124,7 +124,7 @@ void LoadBanceConnection::HnadleLogin(BufferReader &buffer)
     {
         // 没有任何节点上报过资源，视为失败
         printf("no available node\n");
-        reply.cmd = ERROR;
+        reply.cmd = CMD_ERROR;
     }
     else
     {

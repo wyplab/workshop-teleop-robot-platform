@@ -15,8 +15,8 @@
 class EventLoop;
 class SigConnection;
 class TeleopController;
-struct RobotState_Body;
-struct RecordCtrl_Body;
+struct RobotState_body;
+struct RecordCtrl_body;
 
 // HUD 展示用的遥操作综合状态快照
 struct TeleopHudSnapshot
@@ -125,8 +125,8 @@ protected:
 private:
     void HandleStopStream();
     bool HandleStartStream(const QString& streamAddr);
-    void HandleRobotState(const RobotState_Body& st);
-    void HandleRecordStatus(const RecordCtrl_Body& st);
+    void HandleRobotState(const RobotState_body& st);
+    void HandleRecordStatus(const RecordCtrl_body& st);
     void PublishHudUpdate();
 
 private:

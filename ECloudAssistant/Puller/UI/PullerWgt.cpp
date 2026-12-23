@@ -1,6 +1,6 @@
 ﻿#include "PullerWgt.h"
 #include "TeleopController.h"
-#include "defin.h"
+#include "../../../common/teleop_protocol.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLineEdit>

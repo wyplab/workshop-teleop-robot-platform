@@ -135,6 +135,8 @@ def execute(build, ws, log):
     for sub in ("tests","RobotSim","SigServer","EdoyunNet"):
         for header in (ROOT/"ENET"/sub).glob("*.h"):
             files[header.relative_to(ROOT).as_posix()] = header
+    # 信令协议单一来源：ENET 头经相对路径 ../../common/teleop_protocol.h 链入
+    files["common/teleop_protocol.h"] = ROOT/"common"/"teleop_protocol.h"
     for name, src in files.items():
         (build/name).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(src, build/name)

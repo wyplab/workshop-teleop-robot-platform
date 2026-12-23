@@ -1,24 +1,19 @@
-// sig_layout_demo.cpp — 第五章离线实验：两端信令报文布局对照
+// sig_layout_demo.cpp — 第五章离线实验：信令报文布局对照
 //
-// 信令报文在仓库里有两份独立定义：
-//   服务端 / 机器人端共用  ENET/SigServer/define.h
-//   Windows 客户端         ECloudAssistant/UI/tool/defin.h
-// 三端都是把结构体按字节直接发送，没有任何序列化层。只要两份定义在某个字段上
-// 出现 1 字节偏差，对端就会按错误边界拆包。本程序对同一组报文打印
-// "总长 + 每个字段的字节偏移 + 命令字与枚举的数值"，并给出一个汇总哈希。
+// 信令报文的线上定义已统一到单一来源 common/teleop_protocol.h：
+//   Windows 客户端 / ENET 三个服务端 / 机器人端编译同一份头文件。
+// 三端都是把结构体按字节直接发送，没有任何序列化层。字段只要出现 1 字节偏差，
+// 对端就会按错误边界拆包。本程序对同一组报文打印
+// "总长 + 每个字段的字节偏移 + 命令字与枚举的数值"，并给出一个汇总哈希（布局指纹）。
 //
-// 同一份源码编译两遍：默认包含服务端头；加 -DEND_CLIENT 包含客户端头。
-// 两次运行的 SUMMARY 相同，才说明两端对同一条报文的字节布局理解一致。
-// 带 INFO 前缀的行是两端【不同】的事实，故意不计入哈希。
+// 历史说明：本实验最初用于比对客户端 defin.h 与服务端 define.h 两份手抄定义是否一致；
+// 两份定义已于仓库整改时合并为 common/teleop_protocol.h，并由其中的 static_assert
+// 在编译期钉住关键取值与总长。本程序保留为布局指纹与教学走查工具。
 //
 // 编译与运行命令见 05-信令拆包与重连.md 第 6 节。
 
-#ifdef END_CLIENT
-#include "../../ECloudAssistant/UI/tool/defin.h"
-#else
-#include "../../ENET/SigServer/define.h"
-#include "../../ENET/SigServer/SimHandoff.h"   // 仅服务端 / 机器人端使用的 SimStopFrame
-#endif
+#include "../../ENET/SigServer/define.h"   // 链入 common/teleop_protocol.h + RoleState/NowMillis
+#include "../../ENET/SigServer/SimHandoff.h" // SimStopFrame
 
 #include <cstddef>
 #include <cstdint>
@@ -43,44 +38,9 @@ static void Emit(const std::string& line)
 #define SIZEOF(T) S(static_cast<long long>(sizeof(T)))
 #define AT(T, f) S(static_cast<long long>(offsetof(T, f)))
 
-// 两端命名不同的类型，用统一的别名书写同一张表
-#ifdef END_CLIENT
-#define KEY_T        Key_Body
-#define WHEEL_T      Wheel_Body
-#define MOUSEMOVE_T  MouseMove_Body
-#define MOUSE_T      Mouse_Body
-#define MOUSE_BTN    mouseButtons
-#define HB_T         Heartbeat_Body
-#define HBREPLY_T    HeartbeatReply_Body
-#define VELOCITY_T   Velocity_Body
-#define GIMBAL_T     Gimbal_Body
-#define ESTOP_T      Estop_Body
-#define ROBOTSTATE_T RobotState_Body
-#define RECORD_T     RecordCtrl_Body
-#define DEVLIST_T    DeviceList_Body
-#else
-#define KEY_T        Key_body
-#define WHEEL_T      Wheel_body
-#define MOUSEMOVE_T  MouseMove_body
-#define MOUSE_T      Mouse_body
-#define MOUSE_BTN    mouseType
-#define HB_T         Heartbeat_body
-#define HBREPLY_T    HeartbeatReply_body
-#define VELOCITY_T   Velocity_body
-#define GIMBAL_T     Gimbal_body
-#define ESTOP_T      Estop_body
-#define ROBOTSTATE_T RobotState_body
-#define RECORD_T     RecordCtrl_body
-#define DEVLIST_T    DeviceList_body
-#endif
-
 int main()
 {
-#ifdef END_CLIENT
-    std::printf("END=client header=ECloudAssistant/UI/tool/defin.h\n");
-#else
-    std::printf("END=server header=ENET/SigServer/define.h\n");
-#endif
+    std::printf("END=unified header=common/teleop_protocol.h\n");
 
     // ---- 包头与注册、建流 ----
     Emit("packet_head size=" + SIZEOF(packet_head) + " len@" + AT(packet_head, len) + " cmd@" + AT(packet_head, cmd));
@@ -97,32 +57,41 @@ int main()
     Emit("DELETESTREAM size=" + SIZEOF(DeleteStream_body) + " count@" + AT(DeleteStream_body, streamCount));
 
     // ---- 键鼠 ----
-    Emit("KEY size=" + SIZEOF(KEY_T) + " type@" + AT(KEY_T, type) + " key@" + AT(KEY_T, key));
-    Emit("WHEEL size=" + SIZEOF(WHEEL_T) + " wheel@" + AT(WHEEL_T, wheel));
-    Emit("MOUSEMOVE size=" + SIZEOF(MOUSEMOVE_T) + " xl@" + AT(MOUSEMOVE_T, xl_ratio) + " xr@" + AT(MOUSEMOVE_T, xr_ratio) +
-         " yl@" + AT(MOUSEMOVE_T, yl_ratio) + " yr@" + AT(MOUSEMOVE_T, yr_ratio));
-    Emit("MOUSE size=" + SIZEOF(MOUSE_T) + " type@" + AT(MOUSE_T, type) + " buttons@" + AT(MOUSE_T, MOUSE_BTN));
+    Emit("KEY size=" + SIZEOF(Key_body) + " type@" + AT(Key_body, type) + " key@" + AT(Key_body, key));
+    Emit("WHEEL size=" + SIZEOF(Wheel_body) + " wheel@" + AT(Wheel_body, wheel));
+    Emit("MOUSEMOVE size=" + SIZEOF(MouseMove_body) + " xl@" + AT(MouseMove_body, xl_ratio) + " xr@" + AT(MouseMove_body, xr_ratio) +
+         " yl@" + AT(MouseMove_body, yl_ratio) + " yr@" + AT(MouseMove_body, yr_ratio));
+    Emit("MOUSE size=" + SIZEOF(Mouse_body) + " type@" + AT(Mouse_body, type) + " buttons@" + AT(Mouse_body, mouseButtons));
 
     // ---- 心跳 ----
-    Emit("HEARTBEAT size=" + SIZEOF(HB_T) + " ts@" + AT(HB_T, timestamp));
-    Emit("HEARTBEAT reply size=" + SIZEOF(HBREPLY_T) + " ts@" + AT(HBREPLY_T, timestamp));
+    Emit("HEARTBEAT size=" + SIZEOF(Heartbeat_body) + " ts@" + AT(Heartbeat_body, timestamp));
+    Emit("HEARTBEAT reply size=" + SIZEOF(HeartbeatReply_body) + " ts@" + AT(HeartbeatReply_body, timestamp));
 
     // ---- 遥操作 ----
-    Emit("VELOCITY size=" + SIZEOF(VELOCITY_T) + " seq@" + AT(VELOCITY_T, seq) + " ts@" + AT(VELOCITY_T, timestamp) +
-         " linear@" + AT(VELOCITY_T, linear) + " angular@" + AT(VELOCITY_T, angular));
-    Emit("GIMBAL size=" + SIZEOF(GIMBAL_T) + " seq@" + AT(GIMBAL_T, seq) + " ts@" + AT(GIMBAL_T, timestamp) +
-         " pan@" + AT(GIMBAL_T, pan) + " tilt@" + AT(GIMBAL_T, tilt));
-    Emit("ESTOP size=" + SIZEOF(ESTOP_T) + " reason@" + AT(ESTOP_T, reason) + " state@" + AT(ESTOP_T, state));
-    Emit("ROBOTSTATE size=" + SIZEOF(ROBOTSTATE_T) + " last_seq@" + AT(ROBOTSTATE_T, last_seq) +
-         " last_cmd_ts@" + AT(ROBOTSTATE_T, last_cmd_ts) + " cmd_age_ms@" + AT(ROBOTSTATE_T, cmd_age_ms) +
-         " estop@" + AT(ROBOTSTATE_T, estop) + " reason@" + AT(ROBOTSTATE_T, reason) +
-         " is_controller@" + AT(ROBOTSTATE_T, is_controller));
-    Emit("RECORD_CTRL size=" + SIZEOF(RECORD_T) + " action@" + AT(RECORD_T, action) + " result@" + AT(RECORD_T, result) +
-         " recording@" + AT(RECORD_T, recording) + " seq@" + AT(RECORD_T, seq) + " ts@" + AT(RECORD_T, timestamp) +
-         " tag@" + AT(RECORD_T, tag) + " detail@" + AT(RECORD_T, detail));
+    Emit("VELOCITY size=" + SIZEOF(Velocity_body) + " seq@" + AT(Velocity_body, seq) + " ts@" + AT(Velocity_body, timestamp) +
+         " linear@" + AT(Velocity_body, linear) + " angular@" + AT(Velocity_body, angular));
+    Emit("GIMBAL size=" + SIZEOF(Gimbal_body) + " seq@" + AT(Gimbal_body, seq) + " ts@" + AT(Gimbal_body, timestamp) +
+         " pan@" + AT(Gimbal_body, pan) + " tilt@" + AT(Gimbal_body, tilt));
+    Emit("ESTOP size=" + SIZEOF(Estop_body) + " reason@" + AT(Estop_body, reason) + " state@" + AT(Estop_body, state));
+    Emit("ROBOTSTATE size=" + SIZEOF(RobotState_body) + " last_seq@" + AT(RobotState_body, last_seq) +
+         " last_cmd_ts@" + AT(RobotState_body, last_cmd_ts) + " cmd_age_ms@" + AT(RobotState_body, cmd_age_ms) +
+         " estop@" + AT(RobotState_body, estop) + " reason@" + AT(RobotState_body, reason) +
+         " is_controller@" + AT(RobotState_body, is_controller));
+    Emit("RECORD_CTRL size=" + SIZEOF(RecordCtrl_body) + " action@" + AT(RecordCtrl_body, action) + " result@" + AT(RecordCtrl_body, result) +
+         " recording@" + AT(RecordCtrl_body, recording) + " seq@" + AT(RecordCtrl_body, seq) + " ts@" + AT(RecordCtrl_body, timestamp) +
+         " tag@" + AT(RecordCtrl_body, tag) + " detail@" + AT(RecordCtrl_body, detail));
 
     // ---- 设备列表 ----
-    Emit("DEVICE_LIST size=" + SIZEOF(DEVLIST_T) + " count@" + AT(DEVLIST_T, count) + " devices@" + AT(DEVLIST_T, devices));
+    Emit("DEVICE_LIST size=" + SIZEOF(DeviceList_body) + " count@" + AT(DeviceList_body, count) + " devices@" + AT(DeviceList_body, devices));
+
+    // ---- 登录链（客户端 ↔ LoadBanceSvr ↔ LoginSvr） ----
+    Emit("LOGIN_INFO size=" + SIZEOF(Login_Info) + " ts@" + AT(Login_Info, timestamp));
+    Emit("LOGIN_REPLY size=" + SIZEOF(LoginReply) + " port@" + AT(LoginReply, port) + " ip@" + AT(LoginReply, ip));
+    Emit("USER_LOGIN size=" + SIZEOF(UserLogin) + " passwd@" + AT(UserLogin, passwd));
+    Emit("LOGIN_RESULT size=" + SIZEOF(LoginResult) + " resultCode@" + AT(LoginResult, resultCode) +
+         " port@" + AT(LoginResult, port) + " ip@" + AT(LoginResult, ctrSvrIp));
+    Emit("MONITOR size=" + SIZEOF(Monitor_body) + " mem@" + AT(Monitor_body, mem) + " ip@" + AT(Monitor_body, ip) +
+         " port@" + AT(Monitor_body, port));
 
     // ---- 命令字与枚举的数值（直接写进包里的数）----
     Emit("cmd JOIN=" + S(JOIN) + " OBTAINSTREAM=" + S(OBTAINSTREAM) + " CREATESTREAM=" + S(CREATESTREAM) +
@@ -131,30 +100,23 @@ int main()
          " HEARTBEAT=" + S(HEARTBEAT));
     Emit("cmd VELOCITY=" + S(VELOCITY) + " GIMBAL=" + S(GIMBAL) + " ESTOP=" + S(ESTOP) + " ROBOTSTATE=" + S(ROBOTSTATE) +
          " RECORD_CTRL=" + S(RECORD_CTRL) + " LIST_DEVICES=" + S(LIST_DEVICES));
+    Emit("cmd Monitor=" + S(Monitor) + " Login=" + S(Login) + " Register=" + S(Register) + " Destroy=" + S(Destroy) +
+         " SIM_STOP=0x" + S(SIM_STOP));
 
     packet_head fresh;
-#ifdef END_CLIENT
-    const long long ok = S_OK_, err = SERVER_ERROR;
-#else
-    const long long ok = SUCCESSFUL, err = ERROR;
-#endif
+    const long long ok = SUCCESSFUL, err = SERVER_ERROR;
     Emit("result ok=" + S(ok) + " error=" + S(err) + " sizeof(ResultCode)=" + SIZEOF(ResultCode));
     Emit("estop RELEASED=" + S(ESTOP_RELEASED) + " TRIGGERED=" + S(ESTOP_TRIGGERED));
     Emit("estop reason NONE=" + S(ESTOP_NONE) + " OPERATOR=" + S(ESTOP_OPERATOR) + " CTRL_LOST=" + S(ESTOP_CTRL_LOST) +
          " TIMEOUT=" + S(ESTOP_TIMEOUT) + " VIDEO_LOST=" + S(ESTOP_VIDEO_LOST));
     Emit("record STOP=" + S(RECORD_STOP) + " START=" + S(RECORD_START) + " STATUS=" + S(RECORD_STATUS));
 
-    // ---- 两端【不同】的事实：不计入哈希，只如实打印 ----
+    // ---- 编译器相关、不计入哈希的事实 ----
     std::printf("INFO packet_head default: len=%u cmd=%u\n", static_cast<unsigned>(fresh.len), static_cast<unsigned>(fresh.cmd));
-#ifndef END_CLIENT
     std::printf("INFO server RoleState: IDLE=%d NONE=%d CLOSE=%d PULLER=%d PUSHER=%d (not sent on the wire)\n",
                 static_cast<int>(IDLE), static_cast<int>(NONE), static_cast<int>(CLOSE),
                 static_cast<int>(PULLER), static_cast<int>(PUSHER));
-    std::printf("INFO SIM_STOP cmd=0x%x sizeof(SimStopFrame)=%u\n", static_cast<unsigned>(SIM_STOP),
-                static_cast<unsigned>(sizeof(SimStopFrame)));
-#else
-    std::printf("INFO client header has no RoleState / SIM_STOP; client State lives in Net/SigConnection.h\n");
-#endif
+    std::printf("INFO sizeof(SimStopFrame)=%u\n", static_cast<unsigned>(sizeof(SimStopFrame)));
 
     std::printf("SUMMARY %016llx\n", g_hash);
     return 0;

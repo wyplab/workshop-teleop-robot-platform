@@ -1,6 +1,6 @@
 #include "TeleopController.h"
 #include "SigConnection.h"
-#include "defin.h"
+#include "../common/teleop_protocol.h"
 #include <Qt>
 #include <QDebug>
 #include <windows.h>
