@@ -21,7 +21,7 @@ LoginWgt::LoginWgt(QWidget *parent)
 
     acountEdit_ = new QLineEdit(this);
     passwordEdit_ = new QLineEdit(this);
-    acountEdit_->setText("17378161017");
+    acountEdit_->setText("demo_user");
     passwordEdit_->setText("12345678");
 
     loginBtn_ = new QPushButton(QStringLiteral("登录"), this);

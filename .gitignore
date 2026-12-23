@@ -28,3 +28,9 @@ __pycache__/
 # ===== demo 运行产物 =====
 ENET/demo/records/
 ENET/demo/logs/
+
+# ===== 仅本地保留：个人材料与面试准备文档（不入库） =====
+Resume.pdf
+简历高风险问题审查.md
+危化车间遥操作机器人平台-技术面试题.md
+docs/

@@ -47,7 +47,7 @@ ORMManager::ORMManager()
         // 预置与 Qt LoginWgt 默认输入匹配的测试账号，便于端到端 GUI 登录联调
         UserRecord demo;
         demo.name = "operator01";
-        demo.account = "17378161017";
+        demo.account = "demo_user";
         demo.password = "12345678";
         demo.code = "345";
         demo.online = 0;

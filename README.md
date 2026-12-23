@@ -43,14 +43,13 @@ flowchart LR
 | `ENET/EdoyunNet/` | epoll/Reactor 网络库（EventLoop/Channel/定时器/缓冲） |
 | `ENET/LoginServer/`、`ENET/LoadBanceServer/` | 登录链（LB 8523 → Login 9867 → Sig 6539），教学遗留模块 |
 | `ENET/tests/` + `ops/` | 31 项 CTest 回归 + 预检/压测/时延/遥测运维脚本 |
-| `docs/` | 项目课程（01–19 章）、面试题库、离线实验脚本 |
 | `run_demo.bat` / `stop_demo.bat` | 一键演示（WSL 服务端 + Windows 客户端） |
 | `verify_teleop.py` | 离线回归（看门狗/急停证据/交接/指令窗口，18/18，无需设备） |
 | `verify_shared.py` / `shared/check.cpp` / `event_clip.py` / `test_event_clip.py` | 外部工作台（`../企业级项目研发工作台`）证据链工具；工作台缺失时 preflight 自动跳过、`test_event_clip` 预期失败，属已知状态 |
 
-## 简历宣称 → 代码映射
+## 功能模块 → 代码映射
 
-| 简历条目 | 主体代码 |
+| 功能条目 | 主体代码 |
 |---|---|
 | 采集编码推流（cv_bridge → 编码线程、SPS/PPS、零延迟、队满丢旧帧） | `ENET/RobotSim/RosRobot.cpp`、`RobotCameraPusher.cpp`、`main.cpp` |
 | RTMP 协议栈（握手、四种块头、AMF0、序列头+元数据） | `ECloudAssistant/Pusher/rtmp/`（发布端）、`ENET/RtmpServer/`（服务端） |
@@ -59,8 +58,6 @@ flowchart LR
 | 会话分发（按流路径、引用计数、GOP 缓存秒开、慢消费者） | `ENET/RtmpServer/RtmpSession.cpp`、`RtmpServer.cpp`、`AsyncRecorder.h`、`FlvRecorder.cpp` |
 | 遥操作链路（50Hz 定频、序列号新鲜度、超时/断流零速锁云台） | `ECloudAssistant/Teleop/`、`ENET/RobotSim/TeleopSafety.cpp`、`RobotSigClient.cpp` |
 | 拉流渲染回放（Y/U/V 三平面、PTS 丢帧、分段索引 Seek） | `ECloudAssistant/Codec/AVDEMuxer.cpp`、`Puller/UI/AVPlayer.cpp`、`Puller/Render/OpenGLRender.cpp`、`UI/brown/fragment.fsh` |
-
-逐条源码走读与故障实操见 `docs/项目课程/18-简历逐条核验.md`。
 
 ## RTMP 双端实现说明
 
