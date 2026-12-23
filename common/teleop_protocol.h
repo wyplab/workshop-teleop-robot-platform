@@ -192,6 +192,10 @@ struct UserLogin : public packet_head
     {
         CopyToFixed(count, str);
     }
+    std::string GetCount() const
+    {
+        return std::string(count.data(), strnlen(count.data(), count.size()));
+    }
     void SetPasswd(const std::string& str)
     {
         CopyToFixed(passwd, str);
