@@ -1,0 +1,14 @@
+ack_only
+delayed_ack
+stale_observation
+still_moving
+invalid_step
+bad_frame
+wrong_session
+duplicate
+retry_stop
+lost_probe
+retry_grant
+invalid_release
+no_hardware_model
+post_probe_step

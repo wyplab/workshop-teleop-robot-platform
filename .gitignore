@@ -1,0 +1,30 @@
+# ===== 构建产物 =====
+[Bb]uild*/
+bin/
+*.qmake.stash
+
+# ===== Qt 生成文件 =====
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+*.pro.user
+
+# ===== 日志与运行时产物 =====
+logs/
+*.log
+/log.txt
+*.sqlite3
+*.flv
+*.idx
+
+# ===== Python =====
+__pycache__/
+*.pyc
+
+# ===== 本地工具配置 =====
+.claude/
+.zcode/
+
+# ===== demo 运行产物 =====
+ENET/demo/records/
+ENET/demo/logs/

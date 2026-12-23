@@ -1,0 +1,71 @@
+ 1/31 Test  #1: media_queue .......................   Passed    0.00 sec
+ 2/31 Test  #2: media_partial .....................   Passed    0.00 sec
+ 3/31 Test  #3: media_slow ........................   Passed    0.00 sec
+ 4/31 Test  #4: media_timeout .....................   Passed    2.05 sec
+ 5/31 Test  #5: media_rotation ....................   Passed    0.02 sec
+ 6/31 Test  #6: media_overflow ....................   Passed    0.01 sec
+ 7/31 Test  #7: media_index_failure ...............   Passed    0.01 sec
+ 8/31 Test  #8: media_disk_limit ..................   Passed    0.00 sec
+ 9/31 Test  #9: original_watchdog_10 ..............   Passed    0.00 sec
+10/31 Test #10: proof_ack_only ....................   Passed    0.00 sec
+11/31 Test #11: proof_delayed_ack .................   Passed    0.00 sec
+12/31 Test #12: proof_stale_observation ...........   Passed    0.00 sec
+13/31 Test #13: proof_still_moving ................   Passed    0.00 sec
+14/31 Test #14: proof_invalid_step ................   Passed    0.00 sec
+15/31 Test #15: proof_bad_frame ...................   Passed    0.00 sec
+16/31 Test #16: proof_wrong_session ...............   Passed    0.00 sec
+17/31 Test #17: proof_duplicate ...................   Passed    0.00 sec
+18/31 Test #18: proof_retry_stop ..................   Passed    0.00 sec
+19/31 Test #19: proof_lost_probe ..................   Passed    0.00 sec
+20/31 Test #20: proof_retry_grant .................   Passed    0.00 sec
+21/31 Test #21: proof_invalid_release .............   Passed    0.00 sec
+22/31 Test #22: proof_no_hardware_model ...........   Passed    0.00 sec
+23/31 Test #23: proof_post_probe_step .............   Passed    0.00 sec
+24/31 Test #24: simulation_two_operator_handoff ...   Passed    0.00 sec
+25/31 Test #25: default_mode_compatibility ........   Passed    0.00 sec
+26/31 Test #26: guarded_motion_window .............   Passed    0.00 sec
+27/31 Test #27: playback_deadlines ................   Passed    0.00 sec
+28/31 Test #28: nal_boundaries ....................   Passed    0.00 sec
+29/31 Test #29: cloud_publisher_parameters ........   Passed    0.00 sec
+30/31 Test #30: cloud_obstacle_both_directions ....   Passed    0.02 sec
+31/31 Test #31: linux_epoll_handoff ...............   Passed    4.63 sec
+100% tests passed, 0 tests failed out of 31
+Total Test time (real) =   6.79 sec
+    Test #7: media_index_failure ..............   Passed    0.01 sec
+    Test #6: media_overflow ...................   Passed    0.01 sec
+    Test #5: media_rotation ...................   Passed    0.01 sec
+    Test #7: media_index_failure ..............   Passed    0.00 sec
+    Test #6: media_overflow ...................   Passed    0.01 sec
+1/8 Test #7: media_index_failure ..............   Passed    0.00 sec
+    Test #8: media_disk_limit .................   Passed    0.00 sec
+    Test #8: media_disk_limit .................   Passed    0.00 sec
+2/8 Test #8: media_disk_limit .................   Passed    0.00 sec
+    Test #1: media_queue ......................   Passed    0.00 sec
+    Test #1: media_queue ......................   Passed    0.00 sec
+3/8 Test #6: media_overflow ...................   Passed    0.01 sec
+4/8 Test #1: media_queue ......................   Passed    0.00 sec
+    Test #3: media_slow .......................   Passed    0.00 sec
+    Test #2: media_partial ....................   Passed    0.00 sec
+    Test #3: media_slow .......................   Passed    0.00 sec
+    Test #2: media_partial ....................   Passed    0.00 sec
+5/8 Test #3: media_slow .......................   Passed    0.00 sec
+    Test #5: media_rotation ...................   Passed    0.02 sec
+6/8 Test #2: media_partial ....................   Passed    0.00 sec
+7/8 Test #5: media_rotation ...................   Passed    0.01 sec
+    Test #4: media_timeout ....................   Passed    2.05 sec
+    Test #4: media_timeout ....................   Passed    2.05 sec
+8/8 Test #4: media_timeout ....................   Passed    2.05 sec
+100% tests passed, 0 tests failed out of 8
+Total Test time (real) =   6.16 sec
+JOIN RETRY PASS rejected_then_registered=1
+OWNER PASS observer_denied=1
+RECONNECT PASS subscription=restored owner=0
+CHANNEL PASS missing=velocity other=fresh stopped=1 owner=0
+CHANNEL PASS missing=gimbal other=fresh stopped=1 owner=0
+RECOVERY PASS fresh_claim=1
+EPOLL PASS seats=2 reconnect=1 channel_timeouts=2 clean_exit=1
+ROS DELIVERY PASS 48 statuses
+ROS STALE PASS rejected=3 offline=1
+JOURNAL PASS accepted 49
+ROS RECOVERY PASS synthetic_observer_epoch=3
+LESSON 17 PASS
