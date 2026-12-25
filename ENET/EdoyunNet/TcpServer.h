@@ -9,6 +9,7 @@
 
 class EventLoop;
 class Acceptor;
+class TaskScheduler;
 
 class TcpServer
 {
@@ -23,7 +24,7 @@ public:
     inline uint16_t GetPort() const { return port_; }
 
 protected:
-    virtual TcpConnection::Ptr OnConnect(int fd);
+    virtual TcpConnection::Ptr OnConnect(int fd, TaskScheduler* scheduler);
     virtual bool OnMessage(TcpConnection::Ptr conn, BufferReader& buffer);
     virtual void AddConnection(int fd, TcpConnection::Ptr conn);
     virtual void RemoveConnection(int fd);

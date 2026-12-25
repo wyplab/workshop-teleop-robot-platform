@@ -156,9 +156,9 @@ void RtmpServer::NotifyEvent(std::string type, std::string stream_path)
     }
 }
 
-TcpConnection::Ptr RtmpServer::OnConnect(int socket)
+TcpConnection::Ptr RtmpServer::OnConnect(int socket, TaskScheduler* scheduler)
 {
     return std::make_shared<RtmpConnection>(shared_from_this(),
-                                            loop_->GetTaskSchduler().get(),
+                                            scheduler,
                                             socket);
 }

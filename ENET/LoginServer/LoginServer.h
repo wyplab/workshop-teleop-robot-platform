@@ -25,7 +25,7 @@ public:
 
 private:
     LoginServer(EventLoop* eventloop, const Config& cfg);
-    virtual TcpConnection::Ptr OnConnect(int socket) override;
+    virtual TcpConnection::Ptr OnConnect(int socket, TaskScheduler* scheduler) override;
 
     Config cfg_;
     TimerId id_ = 0;

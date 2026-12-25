@@ -1,5 +1,6 @@
 ﻿#include "TaskScheduler.h"
 #include <utility>
+#include <thread>
 
 TaskScheduler::TaskScheduler(int id)
     : id_(id)
@@ -13,6 +14,8 @@ TaskScheduler::~TaskScheduler()
 
 void TaskScheduler::Start()
 {
+    thread_id_ = std::this_thread::get_id();
+    is_running_.store(true);
     is_shutdown_ = false;
 
     while(!is_shutdown_)
@@ -22,6 +25,12 @@ void TaskScheduler::Start()
         // 2. 处理 IO 事件（内部按最近定时器计算等待时间，不再忙等）
         this->HandleEvent();
     }
+    is_running_.store(false);
+}
+
+bool TaskScheduler::IsInLoopThread() const
+{
+    return is_running_.load() && thread_id_ == std::this_thread::get_id();
 }
 
 void TaskScheduler::Stop()

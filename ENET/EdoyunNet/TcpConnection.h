@@ -49,6 +49,10 @@ protected:
     std::unique_ptr<BufferWriter> write_buffer_;
 
 private:
+    void SendInLoop(std::shared_ptr<char> data, uint32_t size);
+    void SendInLoop(const char* data, uint32_t size);
+    bool SendStreamInLoop(std::shared_ptr<char> data, uint32_t size);
+    bool SendAndFlushInLoop(std::shared_ptr<char> data, uint32_t size, int timeoutMs);
     void Close();
     std::mutex mutex_;
     std::shared_ptr<Channel> channel_ = nullptr;

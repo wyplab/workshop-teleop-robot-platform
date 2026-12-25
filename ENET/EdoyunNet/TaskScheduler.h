@@ -5,6 +5,7 @@
 #include <vector>
 #include <mutex>
 #include <atomic>
+#include <thread>
 #include "Timer.h"
 #include "Channel.h"
 
@@ -24,6 +25,8 @@ public:
 
     // 把任务投递到本调度器所在线程执行（跨线程安全的入口）
     void Post(Task task);
+    bool IsInLoopThread() const;
+    bool IsRunning() const { return is_running_.load(); }
 
     // IO 事件管理（派生类实现）
     virtual void UpdateChannel(ChannelPtr channel) {}
@@ -45,6 +48,8 @@ private:
     std::mutex mutex_;
     TimerQueue timer_queue_;
     std::atomic_bool is_shutdown_;
+    std::atomic_bool is_running_{false};
+    std::thread::id thread_id_{};
     std::vector<Task> pending_tasks_;
 };
 #endif

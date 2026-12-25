@@ -31,7 +31,7 @@ private:
     static std::string rtmp_base_url_;
 
     explicit SigServer(EventLoop* eventloop);
-    virtual TcpConnection::Ptr OnConnect(int socket) override;
+    virtual TcpConnection::Ptr OnConnect(int socket, TaskScheduler* scheduler) override;
 
     // 100ms 周期巡检：看门狗（每轮）+ 心跳/离线宽限（每秒）
     void OnPeriodicCheck();

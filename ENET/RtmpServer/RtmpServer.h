@@ -43,7 +43,7 @@ private:
     bool HasSession(const std::string& stream_path);
     void NotifyEvent(std::string type, std::string stream_path);
 
-    virtual TcpConnection::Ptr OnConnect(int socket) override;
+    virtual TcpConnection::Ptr OnConnect(int socket, TaskScheduler* scheduler) override;
 
 private:
     EventLoop* loop_;

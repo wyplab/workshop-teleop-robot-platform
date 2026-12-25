@@ -2,6 +2,7 @@
 #include "Acceptor.h"
 #include "EventLoop.h"
 #include <stdio.h>
+#include <unistd.h>
 
 TcpServer::TcpServer(EventLoop *eventloop)
     : loop_(eventloop)
@@ -9,15 +10,30 @@ TcpServer::TcpServer(EventLoop *eventloop)
     , acceptor_(new Acceptor(eventloop))
 {
     acceptor_->SetNewConnectCallback([this](int fd) {
-        TcpConnection::Ptr conn = this->OnConnect(fd);
-        if(conn)
+        auto scheduler = loop_->GetSubScheduler();
+        if(!scheduler)
         {
-            this->AddConnection(fd, conn);
-            conn->SetDisConnectCallback([this](TcpConnection::Ptr c) {
-                this->RemoveConnection(c->GetSocket());
-            });
-            conn->StartReading();
+            ::close(fd);
+            return;
         }
+
+        // Connection construction and registration belong to the selected
+        // Sub-Reactor. Post() wakes it through eventfd.
+        scheduler->Post([this, fd, scheduler]() {
+            TcpConnection::Ptr conn = this->OnConnect(fd, scheduler.get());
+            if(conn)
+            {
+                this->AddConnection(fd, conn);
+                conn->SetDisConnectCallback([this](TcpConnection::Ptr c) {
+                    this->RemoveConnection(c->GetSocket());
+                });
+                conn->StartReading();
+            }
+            else
+            {
+                ::close(fd);
+            }
+        });
     });
 }
 
@@ -78,10 +94,10 @@ void TcpServer::Stop()
     acceptor_->Close();
 }
 
-TcpConnection::Ptr TcpServer::OnConnect(int fd)
+TcpConnection::Ptr TcpServer::OnConnect(int fd, TaskScheduler* scheduler)
 {
     TcpConnection::Ptr conn =
-        std::make_shared<TcpConnection>(loop_->GetTaskSchduler().get(), fd);
+        std::make_shared<TcpConnection>(scheduler, fd);
 
     conn->SetReadCallback([this](TcpConnection::Ptr c, BufferReader& buffer) {
         return this->OnMessage(c, buffer);

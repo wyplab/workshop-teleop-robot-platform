@@ -5,6 +5,8 @@
 #include <sys/socket.h>
 #include <poll.h>
 #include <chrono>
+#include <cstring>
+#include <future>
 
 TcpConnection::TcpConnection(TaskScheduler *task_schduler, int sockfd)
     : is_closed_(false)
@@ -64,6 +66,22 @@ TcpConnection::~TcpConnection()
 
 void TcpConnection::Send(std::shared_ptr<char> data, uint32_t size)
 {
+    auto self = shared_from_this();
+    if(!task_schduler_ || !task_schduler_->IsRunning() ||
+       task_schduler_->IsInLoopThread())
+    {
+        SendInLoop(std::move(data), size);
+        return;
+    }
+
+    auto queued_data = std::move(data);
+    task_schduler_->Post([self, queued_data, size]() mutable {
+        self->SendInLoop(std::move(queued_data), size);
+    });
+}
+
+void TcpConnection::SendInLoop(std::shared_ptr<char> data, uint32_t size)
+{
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if(is_closed_)
@@ -81,6 +99,13 @@ void TcpConnection::Send(std::shared_ptr<char> data, uint32_t size)
 
 void TcpConnection::Send(const char *data, uint32_t size)
 {
+    auto copy = std::shared_ptr<char>(new char[size], std::default_delete<char[]>());
+    std::memcpy(copy.get(), data, size);
+    Send(std::move(copy), size);
+}
+
+void TcpConnection::SendInLoop(const char *data, uint32_t size)
+{
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if(is_closed_)
@@ -96,6 +121,24 @@ void TcpConnection::Send(const char *data, uint32_t size)
 }
 
 bool TcpConnection::SendStream(std::shared_ptr<char> data, uint32_t size)
+{
+    auto self = shared_from_this();
+    if(!task_schduler_ || !task_schduler_->IsRunning() ||
+       task_schduler_->IsInLoopThread())
+    {
+        return SendStreamInLoop(std::move(data), size);
+    }
+
+    auto result = std::make_shared<std::promise<bool>>();
+    auto future = result->get_future();
+    auto queued_data = std::move(data);
+    task_schduler_->Post([self, queued_data, size, result]() mutable {
+        result->set_value(self->SendStreamInLoop(std::move(queued_data), size));
+    });
+    return future.get();
+}
+
+bool TcpConnection::SendStreamInLoop(std::shared_ptr<char> data, uint32_t size)
 {
     constexpr uint64_t limit = 8u * 1024 * 1024;
     {
@@ -116,6 +159,26 @@ bool TcpConnection::SendStream(std::shared_ptr<char> data, uint32_t size)
 }
 
 bool TcpConnection::SendAndFlush(std::shared_ptr<char> data, uint32_t size, int timeoutMs)
+{
+    auto self = shared_from_this();
+    if(!task_schduler_ || !task_schduler_->IsRunning() ||
+       task_schduler_->IsInLoopThread())
+    {
+        return SendAndFlushInLoop(std::move(data), size, timeoutMs);
+    }
+
+    // Preserve the synchronous API result while ensuring the actual socket
+    // operation still runs on the owner Reactor.
+    auto result = std::make_shared<std::promise<bool>>();
+    auto future = result->get_future();
+    auto queued_data = std::move(data);
+    task_schduler_->Post([self, queued_data, size, timeoutMs, result]() mutable {
+        result->set_value(self->SendAndFlushInLoop(std::move(queued_data), size, timeoutMs));
+    });
+    return future.get();
+}
+
+bool TcpConnection::SendAndFlushInLoop(std::shared_ptr<char> data, uint32_t size, int timeoutMs)
 {
     // The publisher uses this on a nonblocking socket. A frame is sent only once
     // the entire RTMP message has left the application queue.
@@ -138,6 +201,16 @@ bool TcpConnection::SendAndFlush(std::shared_ptr<char> data, uint32_t size, int 
 
 void TcpConnection::DisConnect()
 {
+    if(task_schduler_ && task_schduler_->IsRunning() &&
+       !task_schduler_->IsInLoopThread())
+    {
+        auto self = shared_from_this();
+        task_schduler_->Post([self]() {
+            self->Close();
+        });
+        return;
+    }
+
     // Close 内部自己加锁，这里不要再持锁
     this->Close();
 }

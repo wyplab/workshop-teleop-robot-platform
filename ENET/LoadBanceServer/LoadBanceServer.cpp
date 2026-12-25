@@ -20,10 +20,10 @@ LoadBanceServer::~LoadBanceServer()
     // monitorInfos_ 现在按值存储，不需要手动 delete
 }
 
-TcpConnection::Ptr LoadBanceServer::OnConnect(int socket)
+TcpConnection::Ptr LoadBanceServer::OnConnect(int socket, TaskScheduler* scheduler)
 {
     return std::make_shared<LoadBanceConnection>(shared_from_this(),
-                                                 loop_->GetTaskSchduler().get(),
+                                                 scheduler,
                                                  socket);
 }
 

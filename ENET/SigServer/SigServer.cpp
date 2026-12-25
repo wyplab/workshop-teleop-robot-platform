@@ -61,7 +61,7 @@ SigServer::~SigServer()
     }
 }
 
-TcpConnection::Ptr SigServer::OnConnect(int socket)
+TcpConnection::Ptr SigServer::OnConnect(int socket, TaskScheduler* scheduler)
 {
     static const bool sim = [] {
         const char* opt = std::getenv("TELEOP_SIM_HANDOFF");
@@ -69,7 +69,7 @@ TcpConnection::Ptr SigServer::OnConnect(int socket)
         printf("[SimStop] simulated handoff: %s\n", enabled ? "ON" : "OFF");
         return enabled;
     }();
-    return std::make_shared<SigConnection>(loop_->GetTaskSchduler().get(), socket, sim);
+    return std::make_shared<SigConnection>(scheduler, socket, sim);
 }
 
 void SigServer::OnPeriodicCheck()

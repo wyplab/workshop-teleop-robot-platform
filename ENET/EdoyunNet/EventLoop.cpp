@@ -30,6 +30,21 @@ std::shared_ptr<TaskScheduler> EventLoop::GetTaskSchduler()
     return scheduler;
 }
 
+std::shared_ptr<TaskScheduler> EventLoop::GetSubScheduler()
+{
+    if(task_schdulers_.size() <= 1)
+    {
+        return task_schdulers_.empty() ? nullptr : task_schdulers_.at(0);
+    }
+
+    // Scheduler 0 is the Main Reactor. Established connections are assigned
+    // only to Scheduler 1..N-1.
+    const uint32_t sub_count =
+        static_cast<uint32_t>(task_schdulers_.size() - 1);
+    const uint32_t selected = 1 + (sub_index_++ % sub_count);
+    return task_schdulers_.at(selected);
+}
+
 TimerId EventLoop::AddTimer(const TimerEvent &event, uint32_t mesc)
 {
     if(task_schdulers_.empty())

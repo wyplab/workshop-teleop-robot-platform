@@ -16,7 +16,7 @@ public:
 private:
     friend class LoadBanceConnection;
     explicit LoadBanceServer(EventLoop* eventloop);
-    virtual TcpConnection::Ptr OnConnect(int socket) override;
+    virtual TcpConnection::Ptr OnConnect(int socket, TaskScheduler* scheduler) override;
 
     // 上报 / 移除 / 选择
     void UpdateMonitor(const int fd, const Monitor_body& info);

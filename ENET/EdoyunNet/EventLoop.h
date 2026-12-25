@@ -17,6 +17,7 @@ public:
 
     // 核心接口
     std::shared_ptr<TaskScheduler> GetTaskSchduler();
+    std::shared_ptr<TaskScheduler> GetSubScheduler();
     TimerId AddTimer(const TimerEvent& event, uint32_t mesc);
     void RemoveTimer(TimerId timerId);
     void UpdateChannel(ChannelPtr channel);
@@ -27,6 +28,7 @@ public:
 private:
     uint32_t num_threads_ = 1;
     uint32_t index_ = 0;        // 轮询获取 TaskScheduler 的索引
+    uint32_t sub_index_ = 0;    // 轮询 Sub-Reactor，永远不选择 0 号
     std::vector<std::shared_ptr<TaskScheduler>> task_schdulers_;
     std::vector<std::shared_ptr<std::thread>> threads_;
 };

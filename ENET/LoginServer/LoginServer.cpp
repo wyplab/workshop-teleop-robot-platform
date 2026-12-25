@@ -53,8 +53,8 @@ LoginServer::~LoginServer()
     }
 }
 
-TcpConnection::Ptr LoginServer::OnConnect(int socket)
+TcpConnection::Ptr LoginServer::OnConnect(int socket, TaskScheduler* scheduler)
 {
     return std::make_shared<LoginConnection>(
-        loop_->GetTaskSchduler().get(), socket, cfg_.sig_ip, cfg_.sig_port);
+        scheduler, socket, cfg_.sig_ip, cfg_.sig_port);
 }
